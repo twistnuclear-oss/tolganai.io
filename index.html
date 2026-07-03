@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English×30 — твой план на месяц</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#130A20;
+    --card:#211238;
+    --card2:#2A1745;
+    --pink:#FF4FA3;
+    --purple:#9B5DE5;
+    --text:#F3ECFF;
+    --text-dim:#B7A3D6;
+    --text-faint:#8172A3;
+    --line:rgba(155,93,229,0.25);
+    --grad: linear-gradient(135deg, var(--pink), var(--purple));
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: radial-gradient(circle at 15% 0%, #26123f 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    padding:32px 18px 60px;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif; margin:0; font-weight:600;}
+  .wrap{max-width:640px; margin:0 auto;}
+  .hero{text-align:center; margin-bottom:28px;}
+  .hero .eyebrow{font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-faint); margin-bottom:8px; font-weight:600;}
+  .hero h1{font-size:32px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .hero p{color:var(--text-dim); font-size:14px; margin-top:8px;}
+  .stats{display:flex; gap:10px; margin:22px 0;}
+  .stat{flex:1; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 10px; text-align:center;}
+  .stat b{display:block; font-family:'Fraunces',serif; font-size:22px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .stat span{font-size:11px; color:var(--text-faint);}
+  .progressbar{height:6px; border-radius:6px; background:var(--card2); overflow:hidden; margin-bottom:26px;}
+  .progressbar i{display:block; height:100%; background:var(--grad); width:0%; transition:width .4s;}
+  #overview .griddays{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+  .daybtn{aspect-ratio:1; border-radius:14px; border:1px solid var(--line); background:var(--card); color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; font-family:'Fraunces',serif; font-size:18px; font-weight:600; transition:transform .15s, border-color .15s;}
+  .daybtn:hover{transform:translateY(-2px); border-color:var(--purple);}
+  .daybtn.done{background:var(--grad); color:#1B0F2E; border-color:transparent;}
+  .daybtn small{font-family:'Inter',sans-serif; font-weight:500; font-size:9px; margin-top:2px; opacity:.75;}
+  #dayview{display:none;}
+  .backbtn{background:none; border:none; color:var(--text-dim); font-size:13px; cursor:pointer; display:flex; align-items:center; gap:6px; margin-bottom:18px; padding:0; font-family:'Inter';}
+  .daytitle{margin-bottom:4px;}
+  .daytitle .num{color:var(--pink); font-family:'Fraunces',serif;}
+  .daysub{color:var(--text-faint); font-size:13px; margin-bottom:20px;}
+  .modeswitch{display:flex; gap:8px; margin-bottom:20px;}
+  .modeswitch button{flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text-dim); font-size:13px; font-weight:600; cursor:pointer; font-family:'Inter';}
+  .modeswitch button.active{background:var(--grad); color:#1B0F2E; border-color:transparent;}
+  .speak-btn{
+    position:absolute; top:14px; right:14px; width:34px; height:34px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(255,255,255,0.06); color:var(--text);
+    font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .speak-btn:hover{background:rgba(255,255,255,0.14);}
+  .practice-box{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px;}
+  .practice-box .pr-word{font-family:'Fraunces',serif; font-size:22px; margin-bottom:4px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .practice-box .pr-hint{font-size:12px; color:var(--text-faint); margin-bottom:14px;}
+  .practice-box textarea{
+    width:100%; min-height:80px; border-radius:12px; border:1px solid var(--line); background:var(--card2);
+    color:var(--text); padding:12px; font-family:'Inter'; font-size:14px; resize:vertical; margin-bottom:12px;
+  }
+  .practice-box textarea:focus{outline:none; border-color:var(--purple);}
+  .pr-feedback{
+    margin-top:16px; padding:14px 16px; border-radius:12px; background:var(--card2);
+    border:1px solid var(--line); font-size:13px; line-height:1.5; color:var(--text-dim); white-space:pre-wrap;
+  }
+  .pr-loading{color:var(--text-faint); font-size:13px; font-style:italic;}
+  .cardzone{perspective:1200px; margin-bottom:18px;}
+  .flip{position:relative; width:100%; min-height:230px; border-radius:20px; cursor:pointer; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.4,.2,.2,1);}
+  .flip.flipped{transform:rotateY(180deg);}
+  .face{position:absolute; inset:0; backface-visibility:hidden; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; border:1px solid var(--line);}
+  .face.front{background:var(--card);}
+  .face.back{background:var(--grad); color:#1B0F2E; transform:rotateY(180deg);}
+  .face .tag{font-size:11px; letter-spacing:.1em; text-transform:uppercase; opacity:.6; margin-bottom:10px; font-weight:600;}
+  .face .word{font-family:'Fraunces',serif; font-size:25px; font-weight:600; margin-bottom:10px;}
+  .face .ex{font-size:13px; color:var(--text-dim); font-style:italic;}
+  .face.back .ex{color:#3B1F63; margin-bottom:8px;}
+  .face .sg{font-size:12px; color:#3B1F63; opacity:.85;}
+  .face .sg b{opacity:.7;}
+  .hint{text-align:center; font-size:12px; color:var(--text-faint); margin-bottom:20px;}
+  .navrow{display:flex; gap:10px; margin-bottom:8px;}
+  .navrow button{flex:1; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-weight:600; font-size:14px; cursor:pointer; font-family:'Inter';}
+  .navrow button.primary{background:var(--grad); color:#1B0F2E; border-color:transparent;}
+  .navrow button:disabled{opacity:.3; cursor:default;}
+  .dots{display:flex; justify-content:center; gap:6px; margin:14px 0 6px;}
+  .dots i{width:6px; height:6px; border-radius:50%; background:var(--card2); display:block;}
+  .dots i.on{background:var(--pink);}
+  .qz-opt{display:block; width:100%; text-align:left; padding:14px 16px; margin-bottom:10px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; cursor:pointer; font-family:'Inter';}
+  .qz-opt.correct{background:rgba(80,220,150,0.18); border-color:#4ADE9A; color:#4ADE9A;}
+  .qz-opt.wrong{background:rgba(255,79,79,0.15); border-color:#FF6B6B; color:#FF9B9B;}
+  .qz-score{text-align:center; margin-top:24px;}
+  .qz-score b{font-family:'Fraunces',serif; font-size:38px; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Индивидуальный план · A2 → B2</div>
+    <h1>English × 60</h1>
+    <p>Два месяца: общение, фильмы и книги — по 6 фраз в день</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="stat-days">0/60</b><span>дней пройдено</span></div>
+    <div class="stat"><b id="stat-words">0/360</b><span>слов выучено</span></div>
+    <div class="stat"><b id="stat-streak">0</b><span>дней подряд</span></div>
+  </div>
+  <div class="progressbar"><i id="progress-fill"></i></div>
+  <div id="overview"><div class="griddays" id="griddays"></div></div>
+  <div id="dayview">
+    <button class="backbtn" onclick="showOverview()">← Все дни</button>
+    <h2 class="daytitle"><span class="num" id="dv-num"></span> <span id="dv-title"></span></h2>
+    <p class="daysub" id="dv-sub"></p>
+    <div class="modeswitch">
+      <button id="btn-study" onclick="setMode('study')">Карточки</button>
+      <button id="btn-quiz" onclick="setMode('quiz')">Мини-квиз</button>
+      <button id="btn-practice" onclick="setMode('practice')">Практика</button>
+    </div>
+    <div id="study-panel">
+      <div class="cardzone">
+        <div class="flip" id="flipcard" onclick="flipCard()">
+          <div class="face front">
+            <button class="speak-btn" onclick="event.stopPropagation(); speak(document.getElementById('c-en').textContent)">🔊</button>
+            <div class="tag">English</div>
+            <div class="word" id="c-en"></div>
+          </div>
+          <div class="face back">
+            <div class="tag">Перевод</div>
+            <div class="word" id="c-ru"></div>
+            <div class="ex" id="c-ex"></div>
+            <div class="sg" id="c-sg"></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">нажми на карточку, чтобы перевернуть · 🔊 чтобы услышать произношение</p>
+      <div class="dots" id="dots"></div>
+      <div class="navrow">
+        <button id="prevbtn" onclick="prevCard()">Назад</button>
+        <button id="nextbtn" class="primary" onclick="nextCard()">Дальше</button>
+      </div>
+    </div>
+    <div id="quiz-panel" style="display:none;"><div id="quiz-body"></div></div>
+    <div id="practice-panel" style="display:none;"><div id="practice-body"></div></div>
+  </div>
+</div>
+<script>
+const DAYS = [
+{t:"Приветствия и small talk", s:"База для любого разговора", w:[
+ {en:"What have you been up to?",ru:"чем занимался всё это время?",ex:"Hey, what have you been up to lately?",sg:"🎵 \"What have you been up to, tell me true\""},
+ {en:"It's been ages",ru:"целую вечность не виделись",ex:"It's been ages since we last talked.",sg:"🎵 \"It's been ages, but I still remember\""},
+ {en:"keep in touch",ru:"поддерживать связь",ex:"Let's keep in touch this time.",sg:"🎵 \"Promise me we'll keep in touch\""},
+ {en:"run into someone",ru:"случайно встретить кого-то",ex:"I ran into an old friend today.",sg:"🎵 \"Ran into you on a rainy street\""},
+ {en:"make conversation",ru:"поддерживать разговор",ex:"He's good at making conversation.",sg:"🎵 \"Just making conversation, killing time\""},
+ {en:"drop by",ru:"заскочить в гости",ex:"Feel free to drop by anytime.",sg:"🎵 \"Drop by whenever you feel low\""}]},
+{t:"Распорядок дня", s:"Рассказать о своём дне", w:[
+ {en:"procrastinate",ru:"откладывать на потом",ex:"I always procrastinate before deadlines.",sg:"🎵 \"Procrastinating, dreaming while I wait\""},
+ {en:"multitask",ru:"делать несколько дел сразу",ex:"I can't multitask well in the morning.",sg:"🎵 \"Trying to multitask this broken heart\""},
+ {en:"burn out",ru:"выгорать (от усталости)",ex:"She burned out after months of overtime.",sg:"🎵 \"Burning out under city lights\""},
+ {en:"squeeze in",ru:"втиснуть в расписание",ex:"I managed to squeeze in a workout.",sg:"🎵 \"Squeeze me in, just one more song\""},
+ {en:"on autopilot",ru:"на автомате, не задумываясь",ex:"By 8am I'm running on autopilot.",sg:"🎵 \"Living on autopilot, missing you\""},
+ {en:"get the hang of",ru:"приноровиться, освоиться",ex:"I finally got the hang of the new job.",sg:"🎵 \"Getting the hang of loving you\""}]},
+{t:"Семья и отношения", s:"Говорим о близких", w:[
+ {en:"estranged",ru:"отдалившийся, порвавший отношения",ex:"He's been estranged from his brother for years.",sg:"🎵 \"Estranged hearts under the same old roof\""},
+ {en:"black sheep",ru:"паршивая овца (в семье)",ex:"I've always been the black sheep of the family.",sg:"🎵 \"Call me the black sheep, I don't mind\""},
+ {en:"bond with",ru:"сближаться с кем-то",ex:"We really bonded during that trip.",sg:"🎵 \"We bonded under a fading sky\""},
+ {en:"run in the family",ru:"передаваться по наследству (о чертах)",ex:"Stubbornness runs in the family.",sg:"🎵 \"This kind of love runs in the family\""},
+ {en:"overprotective",ru:"чрезмерно опекающий",ex:"My parents were overprotective when I was young.",sg:"🎵 \"Overprotective heart, letting go slow\""},
+ {en:"take after",ru:"быть похожим на (родителя)",ex:"She takes after her mother a lot.",sg:"🎵 \"I take after every storm you gave me\""}]},
+{t:"Чувства и эмоции", s:"Точнее описывать настроение", w:[
+ {en:"conflicted",ru:"испытывающий противоречивые чувства",ex:"I feel conflicted about the decision.",sg:"🎵 \"Conflicted heart, torn in two\""},
+ {en:"on edge",ru:"на нервах, взвинченный",ex:"I've been on edge all week.",sg:"🎵 \"On edge again, waiting for your call\""},
+ {en:"numb",ru:"оцепенелый, ничего не чувствующий",ex:"After the news, I just felt numb.",sg:"🎵 \"Numb to the noise, numb to it all\""},
+ {en:"bittersweet",ru:"горько-сладкий (о чувстве)",ex:"Leaving home was bittersweet.",sg:"🎵 \"A bittersweet goodbye at the door\""},
+ {en:"drained",ru:"опустошённый, без сил",ex:"I feel emotionally drained today.",sg:"🎵 \"Drained but still dancing for you\""},
+ {en:"overjoyed",ru:"вне себя от радости",ex:"She was overjoyed to see him.",sg:"🎵 \"Overjoyed, running back to your arms\""}]},
+{t:"Описываем людей", s:"Внешность и характер", w:[
+ {en:"quick-witted",ru:"находчивый, сообразительный",ex:"He's quick-witted and always has a comeback.",sg:"🎵 \"Quick-witted girl, always one step ahead\""},
+ {en:"self-absorbed",ru:"зацикленный на себе",ex:"He can be pretty self-absorbed sometimes.",sg:"🎵 \"Self-absorbed in a world of mirrors\""},
+ {en:"laid-back",ru:"непринуждённый, спокойный по характеру",ex:"She has a very laid-back attitude.",sg:"🎵 \"Laid-back summer, nothing to prove\""},
+ {en:"condescending",ru:"высокомерный, снисходительный",ex:"His tone sounded a bit condescending.",sg:"🎵 \"Don't talk to me like that, condescending eyes\""},
+ {en:"have a knack for",ru:"иметь талант к чему-то",ex:"She has a knack for languages.",sg:"🎵 \"You've got a knack for breaking hearts\""},
+ {en:"come across as",ru:"производить впечатление (каким-то)",ex:"He came across as very confident.",sg:"🎵 \"You come across as someone I need\""}]},
+{t:"Хобби и свободное время", s:"Чем ты занимаешься для души", w:[
+ {en:"dabble in",ru:"немного увлекаться, пробовать",ex:"I dabble in painting on weekends.",sg:"🎵 \"Dabbling in dreams I'll never chase\""},
+ {en:"hone a skill",ru:"оттачивать навык",ex:"I'm honing my cooking skills lately.",sg:"🎵 \"Honing this heart to love you right\""},
+ {en:"niche interest",ru:"узкое, специфичное увлечение",ex:"Collecting vinyl is a niche interest of mine.",sg:"🎵 \"My niche interest is just your smile\""},
+ {en:"go down a rabbit hole",ru:"с головой уйти в тему",ex:"I went down a rabbit hole reading about space.",sg:"🎵 \"Falling down a rabbit hole for you\""},
+ {en:"obsess over",ru:"зацикливаться на чём-то",ex:"I used to obsess over small details.",sg:"🎵 \"Obsessing over every word you said\""},
+ {en:"recharge",ru:"восстанавливать силы",ex:"I need a weekend to recharge.",sg:"🎵 \"Let me recharge in your quiet arms\""}]},
+{t:"Жанры фильмов", s:"Готовимся обсуждать кино", w:[
+ {en:"slow-burn",ru:"медленно раскрывающийся (о сюжете)",ex:"It's a slow-burn thriller, but worth it.",sg:"🎵 \"A slow-burn love, catching fire late\""},
+ {en:"cliffhanger",ru:"обрыв на самом интересном месте",ex:"The episode ended on a cliffhanger.",sg:"🎵 \"Left me on a cliffhanger, come back\""},
+ {en:"plot hole",ru:"сюжетная дыра, нестыковка",ex:"The movie had a few plot holes.",sg:"🎵 \"There's a plot hole where your love should be\""},
+ {en:"cult classic",ru:"культовая классика",ex:"That film became a cult classic.",sg:"🎵 \"You're my cult classic, played on repeat\""},
+ {en:"star-studded",ru:"со звёздным составом",ex:"It has a star-studded cast.",sg:"🎵 \"Star-studded nights, just you and me\""},
+ {en:"box office hit",ru:"кассовый хит",ex:"It became a huge box office hit.",sg:"🎵 \"You're the box office hit of my year\""}]},
+{t:"Обсуждаем фильм", s:"Как рассказать о просмотренном", w:[
+ {en:"spoiler",ru:"спойлер",ex:"Don't tell me the ending, no spoilers!",sg:"🎵 \"No spoilers, just let the story unfold\""},
+ {en:"foreshadowing",ru:"предвестие сюжета",ex:"There was some clever foreshadowing early on.",sg:"🎵 \"Foreshadowing this heartbreak from the start\""},
+ {en:"riveting",ru:"захватывающий, приковывающий внимание",ex:"The performance was absolutely riveting.",sg:"🎵 \"Riveting nights, I can't look away\""},
+ {en:"leave you on the edge of your seat",ru:"держать в напряжении",ex:"The finale left me on the edge of my seat.",sg:"🎵 \"You leave me on the edge, hanging on\""},
+ {en:"critically acclaimed",ru:"высоко оценённый критиками",ex:"It's a critically acclaimed drama.",sg:"🎵 \"Critically acclaimed, this love of ours\""},
+ {en:"character arc",ru:"развитие персонажа по сюжету",ex:"The character arc felt very real.",sg:"🎵 \"My whole character arc led back to you\""}]},
+{t:"Жанры книг", s:"Расширяем словарь читателя", w:[
+ {en:"thought-provoking",ru:"заставляющий задуматься",ex:"It's a thought-provoking novel about identity.",sg:"🎵 \"Thought-provoking nights, thinking of you\""},
+ {en:"unputdownable",ru:"от которой невозможно оторваться",ex:"This thriller is completely unputdownable.",sg:"🎵 \"You're unputdownable, chapter after chapter\""},
+ {en:"coming-of-age",ru:"о взрослении (жанр)",ex:"It's a classic coming-of-age story.",sg:"🎵 \"A coming-of-age summer, you and me\""},
+ {en:"dystopian",ru:"антиутопический",ex:"I love dystopian fiction.",sg:"🎵 \"A dystopian world, but you're still real\""},
+ {en:"allegory",ru:"аллегория, иносказание",ex:"The novel works as an allegory for war.",sg:"🎵 \"An allegory for the love we lost\""},
+ {en:"protagonist",ru:"главный герой, протагонист",ex:"The protagonist grows a lot by the end.",sg:"🎵 \"You're the protagonist of every dream\""}]},
+{t:"Обсуждаем книгу", s:"Делимся впечатлением", w:[
+ {en:"narrative",ru:"повествование",ex:"The narrative shifts between two timelines.",sg:"🎵 \"Our narrative, written in the stars\""},
+ {en:"unreliable narrator",ru:"ненадёжный рассказчик",ex:"It's told by an unreliable narrator.",sg:"🎵 \"I'm an unreliable narrator of my own heart\""},
+ {en:"subplot",ru:"побочная сюжетная линия",ex:"There's a nice subplot about friendship.",sg:"🎵 \"You were the subplot I never saw coming\""},
+ {en:"strike a chord",ru:"зацепить, найти отклик",ex:"That scene really struck a chord with me.",sg:"🎵 \"This melody strikes a chord in me\""},
+ {en:"leave a lasting impression",ru:"оставить долгий след",ex:"The ending left a lasting impression.",sg:"🎵 \"You left a lasting impression on my soul\""},
+ {en:"immersive",ru:"погружающий, затягивающий",ex:"The world-building is incredibly immersive.",sg:"🎵 \"Immersive nights, I forget the time\""}]},
+{t:"Мнения и предпочтения", s:"Как вежливо спорить и соглашаться", w:[
+ {en:"I'm inclined to think",ru:"я склонен думать",ex:"I'm inclined to think it's overhyped.",sg:"🎵 \"I'm inclined to think you're all I need\""},
+ {en:"arguably",ru:"пожалуй, можно поспорить",ex:"It's arguably his best film.",sg:"🎵 \"Arguably the best mistake I made\""},
+ {en:"have mixed feelings about",ru:"испытывать смешанные чувства",ex:"I have mixed feelings about the ending.",sg:"🎵 \"Mixed feelings about letting you go\""},
+ {en:"I beg to differ",ru:"позволю себе не согласиться",ex:"I beg to differ on that point.",sg:"🎵 \"I beg to differ, stay a while\""},
+ {en:"from my standpoint",ru:"с моей точки зрения",ex:"From my standpoint, it was worth it.",sg:"🎵 \"From my standpoint, you're worth the fall\""},
+ {en:"I'm on the fence about",ru:"я ещё не определился насчёт",ex:"I'm on the fence about the sequel.",sg:"🎵 \"On the fence about this heart of mine\""}]},
+{t:"Прошедшее время: истории", s:"Рассказываем, что случилось", w:[
+ {en:"little did I know",ru:"а ведь я и не подозревал",ex:"Little did I know it would change everything.",sg:"🎵 \"Little did I know you'd stay this long\""},
+ {en:"in hindsight",ru:"оглядываясь назад",ex:"In hindsight, it was the right choice.",sg:"🎵 \"In hindsight, I'd do it all again\""},
+ {en:"come to think of it",ru:"если подумать",ex:"Come to think of it, he never called back.",sg:"🎵 \"Come to think of it, I still hear your voice\""},
+ {en:"next thing I knew",ru:"и тут вдруг",ex:"Next thing I knew, we were on a plane.",sg:"🎵 \"Next thing I knew, you were gone\""},
+ {en:"looking back",ru:"оглядываясь назад",ex:"Looking back, I'm glad I took the risk.",sg:"🎵 \"Looking back, I still see your face\""},
+ {en:"it dawned on me",ru:"меня осенило",ex:"It dawned on me that I was wrong.",sg:"🎵 \"It dawned on me, right there in the rain\""}]},
+{t:"Погода", s:"Классика для small talk", w:[
+ {en:"a chill in the air",ru:"холодок в воздухе",ex:"There's already a chill in the air.",sg:"🎵 \"A chill in the air, and you on my mind\""},
+ {en:"scorching",ru:"палящий, знойный",ex:"It's scorching hot today.",sg:"🎵 \"Scorching days, but you're my shade\""},
+ {en:"overcast",ru:"пасмурно, затянуто тучами",ex:"The sky's been overcast all morning.",sg:"🎵 \"Overcast skies over an empty street\""},
+ {en:"a downpour",ru:"ливень",ex:"We got caught in a downpour.",sg:"🎵 \"Caught in a downpour, thinking of home\""},
+ {en:"the weather's taking a turn",ru:"погода меняется",ex:"The weather's taking a turn for the worse.",sg:"🎵 \"The weather's taking a turn, so am I\""},
+ {en:"bundle up",ru:"тепло одеться",ex:"Bundle up, it's freezing outside.",sg:"🎵 \"Bundle up, I'll keep you warm\""}]},
+{t:"Еда и рестораны", s:"Заказ и обсуждение блюд", w:[
+ {en:"acquired taste",ru:"на любителя",ex:"Blue cheese is an acquired taste.",sg:"🎵 \"An acquired taste, this love of mine\""},
+ {en:"to die for",ru:"умереть можно, как вкусно",ex:"Their dessert is to die for.",sg:"🎵 \"A kiss to die for, one more time\""},
+ {en:"overpriced",ru:"слишком дорогой для качества",ex:"The food was good but overpriced.",sg:"🎵 \"Overpriced dreams, but I still buy in\""},
+ {en:"hit the spot",ru:"то что нужно, в самую точку",ex:"That coffee really hit the spot.",sg:"🎵 \"Your voice tonight really hit the spot\""},
+ {en:"picky eater",ru:"привередливый в еде",ex:"My brother's a really picky eater.",sg:"🎵 \"A picky eater of every promise made\""},
+ {en:"comfort food",ru:"еда для утешения",ex:"Soup is my go-to comfort food.",sg:"🎵 \"You're my comfort food on the coldest nights\""}]},
+{t:"Покупки", s:"В магазине и онлайн", w:[
+ {en:"splurge on",ru:"потратиться на что-то",ex:"I splurged on a new jacket.",sg:"🎵 \"I splurged on a memory of you\""},
+ {en:"a rip-off",ru:"обдираловка",ex:"That price is a total rip-off.",sg:"🎵 \"This heartbreak feels like a rip-off, babe\""},
+ {en:"haggle",ru:"торговаться",ex:"You can haggle at the market.",sg:"🎵 \"I won't haggle over losing you\""},
+ {en:"browse",ru:"разглядывать, смотреть товары",ex:"I'm just browsing, thanks.",sg:"🎵 \"Just browsing through the years we had\""},
+ {en:"impulse buy",ru:"спонтанная покупка",ex:"That was a total impulse buy.",sg:"🎵 \"You were an impulse buy I'd choose again\""},
+ {en:"a steal",ru:"крайне выгодная покупка",ex:"At that price, it's a steal.",sg:"🎵 \"Your heart was a steal, and I took it\""}]},
+{t:"Путешествия", s:"Разговоры в поездке", w:[
+ {en:"off the grid",ru:"вдали от цивилизации",ex:"We went off the grid for a week.",sg:"🎵 \"Off the grid, just you and the stars\""},
+ {en:"culture shock",ru:"культурный шок",ex:"I had major culture shock at first.",sg:"🎵 \"Culture shock the day I met your eyes\""},
+ {en:"wanderlust",ru:"тяга к путешествиям",ex:"She's always had wanderlust.",sg:"🎵 \"Wanderlust running through my veins\""},
+ {en:"a hidden gem",ru:"малоизвестное прекрасное место",ex:"We found a hidden gem of a café.",sg:"🎵 \"You're a hidden gem I found by chance\""},
+ {en:"venture out",ru:"отправиться исследовать",ex:"Let's venture out and explore the old town.",sg:"🎵 \"Venture out with me, leave it all behind\""},
+ {en:"a whirlwind trip",ru:"стремительная, насыщенная поездка",ex:"It was a whirlwind trip through Europe.",sg:"🎵 \"A whirlwind trip, and then you were gone\""}]},
+{t:"Как объяснить дорогу", s:"Ориентирование в городе", w:[
+ {en:"a shortcut",ru:"короткий путь",ex:"There's a shortcut through the park.",sg:"🎵 \"Looking for a shortcut back to you\""},
+ {en:"double back",ru:"вернуться тем же путём",ex:"We had to double back after missing the turn.",sg:"🎵 \"I'll double back if you just say the word\""},
+ {en:"on the outskirts",ru:"на окраине",ex:"They live on the outskirts of town.",sg:"🎵 \"On the outskirts of your heart, waiting still\""},
+ {en:"make a detour",ru:"сделать крюк",ex:"Let's make a detour to see the coast.",sg:"🎵 \"I'd make a detour just to see your face\""},
+ {en:"a stone's throw away",ru:"рукой подать",ex:"The beach is a stone's throw away.",sg:"🎵 \"You're just a stone's throw away from me\""},
+ {en:"in the vicinity of",ru:"вблизи, поблизости от",ex:"There's a pharmacy in the vicinity of the hotel.",sg:"🎵 \"Somewhere in the vicinity of my mind\""}]},
+{t:"Планы на встречу", s:"Договориться о времени", w:[
+ {en:"pencil someone in",ru:"предварительно запланировать встречу",ex:"Can I pencil you in for Thursday?",sg:"🎵 \"Pencil me in before you forget\""},
+ {en:"play it by ear",ru:"действовать по обстоятельствам",ex:"Let's just play it by ear this weekend.",sg:"🎵 \"We'll play it by ear, no plans at all\""},
+ {en:"keep your options open",ru:"не связывать себя обязательствами",ex:"I'm keeping my options open for now.",sg:"🎵 \"Keeping my options open, but my heart's not\""},
+ {en:"iron out the details",ru:"утрясти детали",ex:"We still need to iron out the details.",sg:"🎵 \"We'll iron out the details along the way\""},
+ {en:"a tentative plan",ru:"предварительный план",ex:"We have a tentative plan for Saturday.",sg:"🎵 \"Just a tentative plan, but I'll show up\""},
+ {en:"bail on someone",ru:"кинуть, не прийти на встречу",ex:"He bailed on me last minute again.",sg:"🎵 \"Don't bail on me, not tonight\""}]},
+{t:"Телефон и переписка", s:"Звонки и сообщения", w:[
+ {en:"leave someone on read",ru:"прочитать и не ответить",ex:"She left me on read for two days.",sg:"🎵 \"Left me on read, silence on the line\""},
+ {en:"ghost someone",ru:"внезапно пропасть, перестать отвечать",ex:"He just ghosted me after the third date.",sg:"🎵 \"Don't ghost me now, don't disappear\""},
+ {en:"double text",ru:"написать второе сообщение подряд",ex:"I hate double texting, but I did it anyway.",sg:"🎵 \"Sent a double text, hoping you'd reply\""},
+ {en:"screen a call",ru:"намеренно не брать трубку",ex:"I've been screening his calls all week.",sg:"🎵 \"Screening every call that isn't you\""},
+ {en:"a butt dial",ru:"случайный звонок из кармана",ex:"Sorry, that was a butt dial.",sg:"🎵 \"Just a butt dial, but I heard your voice\""},
+ {en:"autocorrect fail",ru:"неловкая ошибка автозамены",ex:"That text had a hilarious autocorrect fail.",sg:"🎵 \"An autocorrect fail said what I really meant\""}]},
+{t:"Соцсети", s:"Обсуждаем онлайн-жизнь", w:[
+ {en:"doomscrolling",ru:"бесконечный просмотр тревожных новостей",ex:"I caught myself doomscrolling again last night.",sg:"🎵 \"Doomscrolling through a sleepless night\""},
+ {en:"clickbait",ru:"кликбейт",ex:"That headline is total clickbait.",sg:"🎵 \"Your smile was clickbait, and I clicked\""},
+ {en:"engagement",ru:"вовлечённость (лайки, комментарии)",ex:"The post got a lot of engagement.",sg:"🎵 \"All this engagement, but I miss your voice\""},
+ {en:"cancel culture",ru:"культура отмены",ex:"They debated cancel culture on the show.",sg:"🎵 \"No cancel culture for a love like this\""},
+ {en:"influencer",ru:"инфлюенсер",ex:"She works as a fitness influencer.",sg:"🎵 \"You're the influencer of my whole heart\""},
+ {en:"humble-brag",ru:"хвастовство под видом скромности",ex:"That caption was a total humble-brag.",sg:"🎵 \"No humble-brag, I'm just proud of you\""}]},
+{t:"Выходные", s:"Что делаем в свободный день", w:[
+ {en:"veg out",ru:"валяться, ничего не делать",ex:"I just want to veg out on the couch.",sg:"🎵 \"Vegging out, thinking of your name\""},
+ {en:"a lazy Sunday",ru:"ленивое воскресенье",ex:"It's the perfect lazy Sunday.",sg:"🎵 \"A lazy Sunday, just us and the light\""},
+ {en:"catch up on sleep",ru:"отоспаться",ex:"I finally caught up on sleep this weekend.",sg:"🎵 \"Catching up on sleep, dreaming of you\""},
+ {en:"spontaneous",ru:"спонтанный",ex:"We took a spontaneous road trip.",sg:"🎵 \"Spontaneous nights, we made our own rules\""},
+ {en:"do nothing in particular",ru:"не делать ничего конкретного",ex:"We just did nothing in particular all day.",sg:"🎵 \"Doing nothing in particular, just you and me\""},
+ {en:"make plans on the fly",ru:"планировать на ходу",ex:"We made plans on the fly and it worked out.",sg:"🎵 \"Making plans on the fly, chasing the sun\""}]},
+{t:"Сравнения", s:"Сравнивать вещи и людей", w:[
+ {en:"pales in comparison to",ru:"меркнет по сравнению с",ex:"Everything else pales in comparison to this.",sg:"🎵 \"Everything pales in comparison to you\""},
+ {en:"on par with",ru:"на одном уровне с",ex:"His skills are on par with the pros.",sg:"🎵 \"Nothing's on par with a love like ours\""},
+ {en:"leagues apart",ru:"на разных уровнях, несравнимо",ex:"The two versions are leagues apart.",sg:"🎵 \"We were leagues apart, but still we stayed\""},
+ {en:"a close call",ru:"почти равный результат",ex:"It was a close call, but we won.",sg:"🎵 \"A close call, almost lost you there\""},
+ {en:"hands down",ru:"без сомнения, безоговорочно",ex:"This is hands down the best one.",sg:"🎵 \"Hands down, the best mistake I made\""},
+ {en:"night and day",ru:"как небо и земля",ex:"The two cities are night and day.",sg:"🎵 \"We're night and day, but still collide\""}]},
+{t:"Советы", s:"Как советовать по-английски", w:[
+ {en:"take it with a grain of salt",ru:"относиться с долей скепсиса",ex:"Take his advice with a grain of salt.",sg:"🎵 \"Take my heart with a grain of salt\""},
+ {en:"food for thought",ru:"пища для размышлений",ex:"That article gave me a lot of food for thought.",sg:"🎵 \"You left me with food for thought tonight\""},
+ {en:"in the long run",ru:"в долгосрочной перспективе",ex:"It'll pay off in the long run.",sg:"🎵 \"In the long run, I still choose you\""},
+ {en:"weigh the pros and cons",ru:"взвесить все за и против",ex:"Let's weigh the pros and cons first.",sg:"🎵 \"Weighing the pros and cons of letting go\""},
+ {en:"trust your gut",ru:"доверять интуиции",ex:"Just trust your gut on this one.",sg:"🎵 \"Trust your gut, it led me straight to you\""},
+ {en:"it can't hurt to",ru:"не помешает",ex:"It can't hurt to ask, right?",sg:"🎵 \"It can't hurt to try one more time\""}]},
+{t:"Как задавать вопросы", s:"Разговорные конструкции", w:[
+ {en:"What's the deal with...?",ru:"в чём тут дело, фишка?",ex:"What's the deal with that guy?",sg:"🎵 \"What's the deal with this ache inside\""},
+ {en:"out of curiosity",ru:"из любопытства",ex:"Out of curiosity, why did you leave?",sg:"🎵 \"Out of curiosity, do you think of me\""},
+ {en:"I was wondering if",ru:"мне было интересно, не...",ex:"I was wondering if you're free tonight.",sg:"🎵 \"I was wondering if you'd stay this time\""},
+ {en:"correct me if I'm wrong",ru:"поправь, если я не прав",ex:"Correct me if I'm wrong, but you left early.",sg:"🎵 \"Correct me if I'm wrong about us\""},
+ {en:"what makes you say that?",ru:"почему ты так считаешь?",ex:"What makes you say that about him?",sg:"🎵 \"What makes you say that love is gone\""},
+ {en:"just to clarify",ru:"просто чтобы уточнить",ex:"Just to clarify, are we still on for Friday?",sg:"🎵 \"Just to clarify, I never stopped loving you\""}]},
+{t:"Рассказываем историю", s:"Связки для повествования", w:[
+ {en:"as luck would have it",ru:"как назло, по счастливой случайности",ex:"As luck would have it, the train was late.",sg:"🎵 \"As luck would have it, you walked back in\""},
+ {en:"before I knew it",ru:"не успел я опомниться",ex:"Before I knew it, the whole day was gone.",sg:"🎵 \"Before I knew it, you were part of me\""},
+ {en:"against all odds",ru:"вопреки всему",ex:"Against all odds, they made it work.",sg:"🎵 \"Against all odds, I still believe in you\""},
+ {en:"as fate would have it",ru:"как распорядилась судьба",ex:"As fate would have it, we met again.",sg:"🎵 \"As fate would have it, our paths crossed twice\""},
+ {en:"the plot thickens",ru:"сюжет закручивается",ex:"And then the plot thickens even more.",sg:"🎵 \"The plot thickens every time you smile\""},
+ {en:"to top it all off",ru:"и в довершение всего",ex:"To top it all off, it started raining.",sg:"🎵 \"To top it all off, you said goodbye\""}]},
+{t:"Рецензии на фильмы", s:"Формулируем развёрнутое мнение", w:[
+ {en:"a tour de force",ru:"выдающееся исполнение, шедевр",ex:"Her performance was a tour de force.",sg:"🎵 \"You're a tour de force in every room\""},
+ {en:"fall short of expectations",ru:"не оправдать ожиданий",ex:"The sequel fell short of expectations.",sg:"🎵 \"I fell short of your expectations, I know\""},
+ {en:"polarizing",ru:"вызывающий разногласия, неоднозначный",ex:"The ending was pretty polarizing among fans.",sg:"🎵 \"A polarizing love, split between the lines\""},
+ {en:"hold up well",ru:"хорошо сохраниться, не устареть",ex:"The film still holds up well today.",sg:"🎵 \"This love still holds up well with time\""},
+ {en:"steal the show",ru:"затмить всех, украсть внимание",ex:"The supporting actor stole the show.",sg:"🎵 \"You stole the show the moment you walked in\""},
+ {en:"a letdown",ru:"разочарование",ex:"Honestly, the finale was a letdown.",sg:"🎵 \"Not a letdown, just a slow goodbye\""}]},
+{t:"Книжный клуб", s:"Обсуждаем прочитанное глубже", w:[
+ {en:"layered",ru:"многослойный (о смысле)",ex:"The story is surprisingly layered.",sg:"🎵 \"A layered heart, hard to read at first\""},
+ {en:"a metaphor for",ru:"метафора для чего-то",ex:"The storm works as a metaphor for grief.",sg:"🎵 \"You're a metaphor for everything I lost\""},
+ {en:"leave things open to interpretation",ru:"оставить простор для трактовки",ex:"The author leaves the ending open to interpretation.",sg:"🎵 \"I'll leave it open to interpretation, babe\""},
+ {en:"a slow build-up",ru:"медленное нарастание сюжета",ex:"It has a slow build-up but a big payoff.",sg:"🎵 \"A slow build-up to a love this big\""},
+ {en:"poignant",ru:"трогательный, пронзительный",ex:"The final chapter was incredibly poignant.",sg:"🎵 \"A poignant line I still can't shake\""},
+ {en:"a rewarding read",ru:"книга, которая того стоит",ex:"It's long, but a rewarding read.",sg:"🎵 \"You were a rewarding read, worth every page\""}]},
+{t:"Планы на будущее", s:"Мечты и намерения", w:[
+ {en:"in the pipeline",ru:"в процессе подготовки, на подходе",ex:"We have a few projects in the pipeline.",sg:"🎵 \"Something good is in the pipeline, wait and see\""},
+ {en:"up in the air",ru:"ещё не решено, под вопросом",ex:"Our summer plans are still up in the air.",sg:"🎵 \"Us and tomorrow, still up in the air\""},
+ {en:"down the line",ru:"в будущем, со временем",ex:"We might move abroad down the line.",sg:"🎵 \"Down the line, I still see your face\""},
+ {en:"have something in the works",ru:"что-то готовится, планируется",ex:"I've got something exciting in the works.",sg:"🎵 \"Got a love song in the works for you\""},
+ {en:"a long shot",ru:"маловероятный исход",ex:"It's a long shot, but worth trying.",sg:"🎵 \"A long shot, but I'll take the chance\""},
+ {en:"cross that bridge when we come to it",ru:"решать проблемы по мере поступления",ex:"Let's cross that bridge when we come to it.",sg:"🎵 \"We'll cross that bridge when we come to it, love\""}]},
+{t:"Согласие и несогласие", s:"Вежливо выразить свою позицию", w:[
+ {en:"see eye to eye",ru:"сходиться во мнениях",ex:"We don't always see eye to eye.",sg:"🎵 \"We finally see eye to eye tonight\""},
+ {en:"play devil's advocate",ru:"выступать в роли адвоката дьявола",ex:"Let me play devil's advocate for a second.",sg:"🎵 \"Playing devil's advocate with my own heart\""},
+ {en:"have a point",ru:"быть правым в чём-то",ex:"Okay, you have a point there.",sg:"🎵 \"You have a point, I can't deny\""},
+ {en:"beat around the bush",ru:"ходить вокруг да около",ex:"Stop beating around the bush and tell me.",sg:"🎵 \"Stop beating around the bush, just say it\""},
+ {en:"read between the lines",ru:"читать между строк",ex:"You have to read between the lines with him.",sg:"🎵 \"Read between the lines of what I say\""},
+ {en:"get the ball rolling",ru:"начать процесс, дать толчок",ex:"Let's get the ball rolling on this project.",sg:"🎵 \"Get the ball rolling, let's start again\""}]},
+{t:"Итоги и живая речь", s:"Финальный день: сложные идиомы месяца", w:[
+ {en:"bite the bullet",ru:"стиснуть зубы, принять неизбежное",ex:"I finally bit the bullet and called him.",sg:"🎵 \"Bit the bullet, said the words out loud\""},
+ {en:"spill the beans",ru:"проболтаться, выдать секрет",ex:"She accidentally spilled the beans about the party.",sg:"🎵 \"Don't spill the beans about this love\""},
+ {en:"get cold feet",ru:"струсить в последний момент",ex:"He got cold feet before the wedding.",sg:"🎵 \"Got cold feet standing at your door\""},
+ {en:"burn bridges",ru:"сжигать мосты",ex:"Try not to burn bridges when you quit.",sg:"🎵 \"I won't burn bridges, I'll leave the light on\""},
+ {en:"hit close to home",ru:"задевать за живое",ex:"That story hit close to home for me.",sg:"🎵 \"That line hit close to home tonight\""},
+ {en:"the tip of the iceberg",ru:"только верхушка айсберга",ex:"What we saw was just the tip of the iceberg.",sg:"🎵 \"This ache is just the tip of the iceberg\""}]},
+{t:"Ирония и юмор", s:"Тонкости английского юмора", w:[
+ {en:"sarcastic",ru:"саркастичный",ex:"He made a sarcastic comment about the weather.",sg:"🎵 \"Sarcastic smile, but I still love you\""},
+ {en:"deadpan",ru:"с невозмутимым лицом (о юморе)",ex:"She delivered the joke completely deadpan.",sg:"🎵 \"Deadpan face, hiding all I feel\""},
+ {en:"crack a joke",ru:"отпустить шутку",ex:"He always cracks a joke to lighten the mood.",sg:"🎵 \"Cracked a joke just to hide the fall\""},
+ {en:"in on the joke",ru:"быть в курсе шутки",ex:"Everyone but me was in on the joke.",sg:"🎵 \"Am I in on the joke or the punchline\""},
+ {en:"self-deprecating",ru:"самоуничижительный (о юморе)",ex:"His self-deprecating humor makes him relatable.",sg:"🎵 \"Self-deprecating lines to cover the ache\""},
+ {en:"witty banter",ru:"остроумная перепалка",ex:"Their witty banter made the scene fun to watch.",sg:"🎵 \"Witty banter, dancing round the truth\""}]},
+{t:"Работа и офис", s:"Разговорная лексика о работе", w:[
+ {en:"workaholic",ru:"трудоголик",ex:"My sister is a total workaholic.",sg:"🎵 \"Workaholic nights, dreaming of the weekend\""},
+ {en:"cut corners",ru:"халтурить, срезать углы",ex:"They cut corners to finish the project faster.",sg:"🎵 \"Never cut corners on a love this real\""},
+ {en:"micromanage",ru:"чрезмерно контролировать",ex:"My boss tends to micromanage everything.",sg:"🎵 \"Don't micromanage this heart of mine\""},
+ {en:"climb the ladder",ru:"продвигаться по карьерной лестнице",ex:"She's determined to climb the ladder fast.",sg:"🎵 \"Climbing the ladder just to reach your eyes\""},
+ {en:"office politics",ru:"офисные интриги",ex:"I try to stay out of office politics.",sg:"🎵 \"No office politics, just you and me\""},
+ {en:"pull your weight",ru:"выполнять свою долю работы",ex:"Everyone needs to pull their weight on this team.",sg:"🎵 \"I'll pull my weight if you stay close\""}]},
+{t:"Согласие и несогласие: нюансы", s:"Более тонкие оттенки спора", w:[
+ {en:"concede a point",ru:"признать чью-то правоту",ex:"I have to concede that point, you're right.",sg:"🎵 \"I concede this point, you always win\""},
+ {en:"stand your ground",ru:"стоять на своём",ex:"She stood her ground during the argument.",sg:"🎵 \"Standing my ground, even when it hurts\""},
+ {en:"a moot point",ru:"спорный или уже неактуальный вопрос",ex:"At this stage, it's a moot point anyway.",sg:"🎵 \"It's a moot point now, we're already gone\""},
+ {en:"split hairs",ru:"придираться к мелочам",ex:"Let's not split hairs over small details.",sg:"🎵 \"Splitting hairs while the house is on fire\""},
+ {en:"at loggerheads",ru:"в остром конфликте мнений",ex:"The two committees are at loggerheads over the budget.",sg:"🎵 \"At loggerheads, but still I stay\""},
+ {en:"find common ground",ru:"найти точки соприкосновения",ex:"We eventually found common ground.",sg:"🎵 \"Trying to find common ground with you\""}]},
+{t:"Актёрская игра", s:"Обсуждаем игру актёров", w:[
+ {en:"nail the role",ru:"блестяще сыграть роль",ex:"She really nailed the role of the villain.",sg:"🎵 \"You nailed the role of breaking my heart\""},
+ {en:"wooden acting",ru:"деревянная, неестественная игра",ex:"Critics called the acting wooden and flat.",sg:"🎵 \"Wooden lines, but I still believed you\""},
+ {en:"chemistry",ru:"химия между актёрами",ex:"The leads have great chemistry on screen.",sg:"🎵 \"That kind of chemistry, rare and real\""},
+ {en:"typecast",ru:"привязанный к одному амплуа",ex:"He's been typecast as the comic relief.",sg:"🎵 \"Typecast in every story of my life\""},
+ {en:"understated performance",ru:"сдержанная, ненавязчивая игра",ex:"It was a quiet, understated performance.",sg:"🎵 \"An understated love, quiet but true\""},
+ {en:"scene-stealer",ru:"актёр, который затмевает других",ex:"The dog was the real scene-stealer.",sg:"🎵 \"You're the scene-stealer of my whole life\""}]},
+{t:"Литературные приёмы", s:"Как говорить о технике письма", w:[
+ {en:"symbolism",ru:"символизм",ex:"The novel is full of religious symbolism.",sg:"🎵 \"Symbolism hidden in every word you say\""},
+ {en:"irony",ru:"ирония",ex:"There's a lot of irony in the final scene.",sg:"🎵 \"The irony of loving you this way\""},
+ {en:"juxtaposition",ru:"сопоставление, контраст",ex:"The film uses juxtaposition to show contrast.",sg:"🎵 \"A juxtaposition of you and me\""},
+ {en:"motif",ru:"лейтмотив, повторяющийся образ",ex:"Water is a recurring motif in the story.",sg:"🎵 \"You're the motif running through my mind\""},
+ {en:"tone",ru:"тон повествования",ex:"The book has a bittersweet tone throughout.",sg:"🎵 \"Set the tone, and I'll follow you\""},
+ {en:"imagery",ru:"образность, яркие образы",ex:"The author's imagery is stunning.",sg:"🎵 \"Vivid imagery of a love long gone\""}]},
+{t:"Драма и конфликт", s:"Как обсуждать напряжённый сюжет", w:[
+ {en:"high stakes",ru:"высокие ставки",ex:"The final act has incredibly high stakes.",sg:"🎵 \"High stakes love, all or nothing now\""},
+ {en:"a moral dilemma",ru:"моральная дилемма",ex:"The hero faces a real moral dilemma.",sg:"🎵 \"A moral dilemma, my heart or my head\""},
+ {en:"come to a head",ru:"достигнуть кульминации (о конфликте)",ex:"Tensions finally came to a head.",sg:"🎵 \"It all came to a head last night\""},
+ {en:"raise the tension",ru:"нагнетать напряжение",ex:"The music raises the tension perfectly.",sg:"🎵 \"Raising the tension with every glance\""},
+ {en:"a showdown",ru:"решающее противостояние",ex:"The final showdown was intense.",sg:"🎵 \"Our final showdown, under city lights\""},
+ {en:"reach a breaking point",ru:"дойти до предела",ex:"She finally reached her breaking point.",sg:"🎵 \"Reached my breaking point, waiting on you\""}]},
+{t:"Символизм в книгах", s:"Скрытые смыслы", w:[
+ {en:"represent",ru:"символизировать, представлять",ex:"The bird represents freedom in the story.",sg:"🎵 \"You represent every dream I chase\""},
+ {en:"a recurring symbol",ru:"повторяющийся символ",ex:"The mirror is a recurring symbol in the book.",sg:"🎵 \"A recurring symbol of you in my mind\""},
+ {en:"double meaning",ru:"двойной смысл",ex:"That line has a clever double meaning.",sg:"🎵 \"Every word has a double meaning now\""},
+ {en:"read into something",ru:"искать скрытый смысл в чём-то",ex:"Don't read too much into it.",sg:"🎵 \"Read into this, if you dare to know\""},
+ {en:"on a deeper level",ru:"на более глубоком уровне",ex:"On a deeper level, the story is about loss.",sg:"🎵 \"On a deeper level, I still need you\""},
+ {en:"hidden meaning",ru:"скрытый смысл",ex:"Fans searched for hidden meaning in the lyrics.",sg:"🎵 \"A hidden meaning behind every line\""}]},
+{t:"Тонкие эмоции", s:"Оттенки чувств", w:[
+ {en:"wistful",ru:"тоскующий, задумчиво-грустный",ex:"She gave a wistful smile at the photo.",sg:"🎵 \"A wistful smile at what could've been\""},
+ {en:"apprehensive",ru:"опасающийся, тревожный",ex:"I felt apprehensive about the interview.",sg:"🎵 \"Apprehensive heart, standing at your door\""},
+ {en:"melancholic",ru:"меланхоличный",ex:"The song has a melancholic melody.",sg:"🎵 \"A melancholic tune for a quiet night\""},
+ {en:"restless",ru:"неспокойный, беспокойный",ex:"I've felt restless all week.",sg:"🎵 \"Restless heart, wandering without you\""},
+ {en:"at peace with",ru:"смирившийся с чем-то",ex:"I've finally made peace with the decision.",sg:"🎵 \"At peace with everything we lost\""},
+ {en:"torn between",ru:"разрывающийся между",ex:"I'm torn between two options.",sg:"🎵 \"Torn between staying and letting go\""}]},
+{t:"Продолжения и сиквелы", s:"Обсуждаем франшизы", w:[
+ {en:"live up to the hype",ru:"оправдать ажиотаж",ex:"The sequel didn't live up to the hype.",sg:"🎵 \"Did I live up to the hype you had\""},
+ {en:"a spin-off",ru:"спин-офф, ответвление истории",ex:"They're making a spin-off series.",sg:"🎵 \"A spin-off of the love we had\""},
+ {en:"wrap up loose ends",ru:"завершить сюжетные линии",ex:"The finale wraps up all the loose ends.",sg:"🎵 \"Wrapping up loose ends before I go\""},
+ {en:"leave room for a sequel",ru:"оставить простор для продолжения",ex:"The ending leaves room for a sequel.",sg:"🎵 \"Leaving room for a sequel to us\""},
+ {en:"a reboot",ru:"перезапуск франшизы",ex:"They announced a reboot of the classic show.",sg:"🎵 \"Give me a reboot of what we had\""},
+ {en:"stand the test of time",ru:"выдержать испытание временем",ex:"This story has stood the test of time.",sg:"🎵 \"A love that stands the test of time\""}]},
+{t:"Ностальгия", s:"Говорим о прошлом с теплом", w:[
+ {en:"nostalgic",ru:"ностальгический",ex:"This song makes me feel nostalgic.",sg:"🎵 \"Nostalgic nights, replaying you again\""},
+ {en:"bring back memories",ru:"навевать воспоминания",ex:"This place brings back so many memories.",sg:"🎵 \"This street brings back memories of us\""},
+ {en:"the good old days",ru:"старые добрые времена",ex:"We miss the good old days sometimes.",sg:"🎵 \"Back to the good old days with you\""},
+ {en:"reminisce",ru:"предаваться воспоминаниям",ex:"We spent the night reminiscing about college.",sg:"🎵 \"Reminiscing about a summer long gone\""},
+ {en:"a blast from the past",ru:"привет из прошлого",ex:"Seeing you was a blast from the past.",sg:"🎵 \"A blast from the past, right at my door\""},
+ {en:"sentimental value",ru:"сентиментальная ценность",ex:"This ring has huge sentimental value.",sg:"🎵 \"Nothing but sentimental value left\""}]},
+{t:"Сплетни и слухи", s:"Обсуждаем чужие дела", w:[
+ {en:"gossip",ru:"сплетничать, сплетни",ex:"They love to gossip about coworkers.",sg:"🎵 \"Let them gossip, I don't care at all\""},
+ {en:"word on the street is",ru:"ходят слухи, что",ex:"Word on the street is they're getting married.",sg:"🎵 \"Word on the street is you moved on\""},
+ {en:"spread rumors",ru:"распространять слухи",ex:"Someone's been spreading rumors about the breakup.",sg:"🎵 \"Spreading rumors, but the truth stays mine\""},
+ {en:"hearsay",ru:"слухи, непроверенная информация",ex:"That's just hearsay, don't believe it.",sg:"🎵 \"Just hearsay, but it still hurts to hear\""},
+ {en:"dish the dirt",ru:"выдать пикантные подробности",ex:"Come on, dish the dirt on what happened.",sg:"🎵 \"Dish the dirt, I already know\""},
+ {en:"read too much into it",ru:"придавать слишком большое значение",ex:"Maybe I'm reading too much into it.",sg:"🎵 \"Don't read too much into this silence\""}]},
+{t:"Флирт и симпатия", s:"Лёгкая романтика в речи", w:[
+ {en:"have a crush on",ru:"быть влюблённым в кого-то",ex:"I think he has a crush on you.",sg:"🎵 \"I've had a crush on you since May\""},
+ {en:"hit it off",ru:"сразу поладить, найти общий язык",ex:"We hit it off right away.",sg:"🎵 \"We hit it off under neon lights\""},
+ {en:"butterflies in your stomach",ru:"бабочки в животе",ex:"I still get butterflies around her.",sg:"🎵 \"Butterflies again, every time you're near\""},
+ {en:"give mixed signals",ru:"подавать противоречивые сигналы",ex:"He's been giving me mixed signals lately.",sg:"🎵 \"Mixed signals, I don't know where I stand\""},
+ {en:"flirt",ru:"флиртовать",ex:"They were clearly flirting at the party.",sg:"🎵 \"Just flirting with disaster, that's you and me\""},
+ {en:"an inside joke",ru:"шутка для двоих, понятная только им",ex:"We have this one inside joke from college.",sg:"🎵 \"Our own inside joke, just us two\""}]},
+{t:"Извинения", s:"Как искренне извиняться", w:[
+ {en:"apologize sincerely",ru:"искренне извиниться",ex:"He apologized sincerely for his mistake.",sg:"🎵 \"I apologize sincerely, one last time\""},
+ {en:"make amends",ru:"загладить вину",ex:"I want to make amends for what I said.",sg:"🎵 \"Trying to make amends before it's late\""},
+ {en:"own up to a mistake",ru:"признать свою ошибку",ex:"She finally owned up to her mistake.",sg:"🎵 \"I own up to the mistake I made\""},
+ {en:"hold a grudge",ru:"затаить обиду",ex:"I don't want to hold a grudge forever.",sg:"🎵 \"I won't hold a grudge, I'll let it go\""},
+ {en:"let bygones be bygones",ru:"пусть прошлое останется в прошлом",ex:"Let's just let bygones be bygones.",sg:"🎵 \"Let bygones be bygones, start anew\""},
+ {en:"a genuine apology",ru:"искреннее извинение",ex:"That was a genuine apology, I could tell.",sg:"🎵 \"A genuine apology, straight from the heart\""}]},
+{t:"Похвала и комплименты", s:"Как искренне хвалить", w:[
+ {en:"give credit where it's due",ru:"отдать должное",ex:"You have to give credit where it's due.",sg:"🎵 \"Give credit where it's due, you saved me\""},
+ {en:"impressive",ru:"впечатляющий",ex:"That's genuinely impressive work.",sg:"🎵 \"Impressive heart, holding all of me\""},
+ {en:"commend someone for",ru:"хвалить кого-то за что-то",ex:"I really commend her for staying calm.",sg:"🎵 \"I commend you for staying through it all\""},
+ {en:"go above and beyond",ru:"сделать больше, чем требуется",ex:"He went above and beyond to help us.",sg:"🎵 \"You went above and beyond for me\""},
+ {en:"a well-deserved compliment",ru:"заслуженный комплимент",ex:"That's a well-deserved compliment, honestly.",sg:"🎵 \"A well-deserved compliment, take it in\""},
+ {en:"shine",ru:"блистать, выделяться",ex:"She really shines on stage.",sg:"🎵 \"Let yourself shine, don't hide the light\""}]},
+{t:"Конструктивная критика", s:"Как честно, но мягко указать на минусы", w:[
+ {en:"constructive criticism",ru:"конструктивная критика",ex:"I appreciate constructive criticism on my writing.",sg:"🎵 \"Constructive criticism, said with love\""},
+ {en:"sugarcoat",ru:"смягчать, приукрашивать",ex:"Don't sugarcoat it, just tell me the truth.",sg:"🎵 \"Won't sugarcoat it, here's the truth\""},
+ {en:"point out flaws",ru:"указывать на недостатки",ex:"It's easy to point out flaws in others.",sg:"🎵 \"Pointing out flaws I already knew\""},
+ {en:"room for improvement",ru:"есть куда расти",ex:"There's still room for improvement here.",sg:"🎵 \"There's room for improvement in this heart\""},
+ {en:"take criticism well",ru:"хорошо воспринимать критику",ex:"He doesn't take criticism well.",sg:"🎵 \"Learning to take this criticism well\""},
+ {en:"nitpick",ru:"придираться к мелочам",ex:"Try not to nitpick every little detail.",sg:"🎵 \"Stop the nitpicking, just hold me close\""}]},
+{t:"Убеждение и аргументация", s:"Как убедительно доносить мысль", w:[
+ {en:"make a case for",ru:"привести доводы в пользу",ex:"She made a strong case for the change.",sg:"🎵 \"I'll make a case for staying here\""},
+ {en:"back up an argument",ru:"подкрепить аргумент",ex:"You need evidence to back up that argument.",sg:"🎵 \"Nothing to back up why you left\""},
+ {en:"play on someone's emotions",ru:"играть на чьих-то чувствах",ex:"The ad clearly plays on people's emotions.",sg:"🎵 \"Don't play on my emotions tonight\""},
+ {en:"a valid point",ru:"обоснованный аргумент",ex:"That's a valid point, actually.",sg:"🎵 \"A valid point, but I still stay\""},
+ {en:"sway someone's opinion",ru:"повлиять на чьё-то мнение",ex:"His speech swayed a lot of opinions.",sg:"🎵 \"Nothing could sway this heart of mine\""},
+ {en:"hold water",ru:"быть убедительным, логичным",ex:"That excuse doesn't really hold water.",sg:"🎵 \"This love still holds water after all\""}]},
+{t:"Разочарование в людях", s:"Когда доверие пошатнулось", w:[
+ {en:"let someone down",ru:"подвести кого-то",ex:"I really didn't want to let you down.",sg:"🎵 \"Didn't mean to let you down again\""},
+ {en:"fall out with someone",ru:"рассориться с кем-то",ex:"They fell out over a small argument.",sg:"🎵 \"We fell out over words we didn't mean\""},
+ {en:"grow apart",ru:"отдаляться друг от друга",ex:"We just grew apart over the years.",sg:"🎵 \"We grew apart before we said goodbye\""},
+ {en:"see someone's true colors",ru:"увидеть чьё-то истинное лицо",ex:"That's when I saw his true colors.",sg:"🎵 \"Saw your true colors in the rain\""},
+ {en:"lose faith in",ru:"потерять веру в кого-то",ex:"I never lost faith in you.",sg:"🎵 \"I never lost faith in you, not once\""},
+ {en:"a wake-up call",ru:"тревожный звоночек",ex:"That argument was a real wake-up call.",sg:"🎵 \"A wake-up call I should've heard sooner\""}]},
+{t:"Доверие и предательство", s:"Глубокие отношения на английском", w:[
+ {en:"betray someone's trust",ru:"предать чьё-то доверие",ex:"He betrayed her trust completely.",sg:"🎵 \"Betrayed your trust, I carry that still\""},
+ {en:"stab someone in the back",ru:"предать, ударить в спину",ex:"I can't believe he stabbed me in the back.",sg:"🎵 \"You stabbed me in the back, softly, slow\""},
+ {en:"earn someone's trust",ru:"заслужить доверие",ex:"It took years to earn her trust.",sg:"🎵 \"I'll earn your trust, however long it takes\""},
+ {en:"have someone's back",ru:"поддерживать, прикрывать кого-то",ex:"Don't worry, I've got your back.",sg:"🎵 \"I've got your back, whatever comes\""},
+ {en:"a breach of trust",ru:"нарушение доверия",ex:"That was a serious breach of trust.",sg:"🎵 \"A breach of trust I can't undo\""},
+ {en:"take someone at their word",ru:"поверить кому-то на слово",ex:"I'll take you at your word this time.",sg:"🎵 \"I'll take you at your word tonight\""}]},
+{t:"Юмор в диалогах", s:"Лёгкие перепалки и подколки", w:[
+ {en:"banter",ru:"шутливая перепалка",ex:"They kept up playful banter all evening.",sg:"🎵 \"Just banter, but it feels like more\""},
+ {en:"tease",ru:"подшучивать, поддразнивать",ex:"He loves to tease his little sister.",sg:"🎵 \"You tease me till I lose my mind\""},
+ {en:"play along",ru:"подыгрывать",ex:"I decided to just play along with the joke.",sg:"🎵 \"I'll play along, whatever the game\""},
+ {en:"a running joke",ru:"постоянная, повторяющаяся шутка",ex:"It became a running joke between us.",sg:"🎵 \"Our running joke, since the very start\""},
+ {en:"have a good sense of humor",ru:"обладать хорошим чувством юмора",ex:"She has a great sense of humor.",sg:"🎵 \"Your sense of humor, saving every day\""},
+ {en:"get the last laugh",ru:"посмеяться последним",ex:"In the end, she got the last laugh.",sg:"🎵 \"Guess I got the last laugh after all\""}]},
+{t:"Актуальные темы", s:"Обсуждаем то, что на слуху", w:[
+ {en:"a hot topic",ru:"актуальная, горячая тема",ex:"AI is a hot topic right now.",sg:"🎵 \"You're the hot topic on my mind\""},
+ {en:"controversial",ru:"спорный, вызывающий споры",ex:"That opinion is pretty controversial.",sg:"🎵 \"A controversial love, but it's ours\""},
+ {en:"spark a debate",ru:"вызвать дискуссию",ex:"The article sparked a huge debate online.",sg:"🎵 \"You spark a debate in my head\""},
+ {en:"raise awareness about",ru:"привлекать внимание к проблеме",ex:"The campaign aims to raise awareness about the issue.",sg:"🎵 \"Raise awareness of the love I hide\""},
+ {en:"gain traction",ru:"набирать популярность, обороты",ex:"The idea is gaining traction fast.",sg:"🎵 \"This feeling's gaining traction every night\""},
+ {en:"stay informed",ru:"быть в курсе событий",ex:"I try to stay informed about the news.",sg:"🎵 \"Stay informed, but I lost track of you\""}]},
+{t:"Культурные различия", s:"Разговоры о разных культурах", w:[
+ {en:"culturally sensitive",ru:"культурно чуткий",ex:"It's important to be culturally sensitive when traveling.",sg:"🎵 \"Culturally sensitive, learning as I go\""},
+ {en:"a cultural norm",ru:"культурная норма",ex:"Tipping is a cultural norm here.",sg:"🎵 \"Break the cultural norm, come with me\""},
+ {en:"broaden your horizons",ru:"расширять кругозор",ex:"Traveling really broadens your horizons.",sg:"🎵 \"You broadened my horizons overnight\""},
+ {en:"an outsider's perspective",ru:"взгляд со стороны",ex:"It's useful to hear an outsider's perspective.",sg:"🎵 \"An outsider's perspective on this love\""},
+ {en:"assimilate",ru:"ассимилироваться, вписываться в культуру",ex:"It took time for her to assimilate.",sg:"🎵 \"Trying to assimilate into your world\""},
+ {en:"lost in translation",ru:"теряется при переводе",ex:"Some jokes get lost in translation.",sg:"🎵 \"My feelings got lost in translation\""}]},
+{t:"Впечатления от путешествия", s:"Более глубокие описания", w:[
+ {en:"breathtaking",ru:"захватывающий дух",ex:"The view was absolutely breathtaking.",sg:"🎵 \"Breathtaking view, but it's just your face\""},
+ {en:"an eye-opening experience",ru:"открывающий глаза опыт",ex:"Living abroad was an eye-opening experience.",sg:"🎵 \"An eye-opening night I won't forget\""},
+ {en:"get out of your comfort zone",ru:"выйти из зоны комфорта",ex:"Traveling alone got me out of my comfort zone.",sg:"🎵 \"Out of my comfort zone, into your arms\""},
+ {en:"unforgettable",ru:"незабываемый",ex:"It was an unforgettable trip.",sg:"🎵 \"Unforgettable nights under a foreign sky\""},
+ {en:"soak up the atmosphere",ru:"впитывать атмосферу",ex:"We spent hours soaking up the atmosphere.",sg:"🎵 \"Soaking up the atmosphere of you\""},
+ {en:"a once-in-a-lifetime experience",ru:"опыт на всю жизнь",ex:"Seeing the northern lights was once-in-a-lifetime.",sg:"🎵 \"A once-in-a-lifetime kind of love\""}]},
+{t:"Творческий процесс", s:"Разговор о создании чего-то нового", w:[
+ {en:"get inspired",ru:"вдохновиться",ex:"I got inspired after watching that documentary.",sg:"🎵 \"Got inspired the moment you walked in\""},
+ {en:"a creative block",ru:"творческий кризис, затык",ex:"I've had a creative block for weeks.",sg:"🎵 \"Stuck in a creative block, missing you\""},
+ {en:"brainstorm",ru:"придумывать идеи, мозговой штурм",ex:"Let's brainstorm some ideas together.",sg:"🎵 \"We'd brainstorm dreams until the dawn\""},
+ {en:"a rough draft",ru:"черновик",ex:"This is just a rough draft for now.",sg:"🎵 \"Just a rough draft of a love song\""},
+ {en:"polish",ru:"отшлифовать, довести до ума",ex:"I need to polish this chapter before sending it.",sg:"🎵 \"I'll polish every word just for you\""},
+ {en:"a labor of love",ru:"дело, сделанное с любовью",ex:"This whole project is a labor of love.",sg:"🎵 \"This song's a labor of love for you\""}]},
+{t:"Атмосфера и настроение", s:"Как описать тон произведения", w:[
+ {en:"set the tone",ru:"задать тон",ex:"The opening scene sets the tone for the film.",sg:"🎵 \"You set the tone for my whole life\""},
+ {en:"eerie",ru:"жуткий, зловещий",ex:"The abandoned house had an eerie silence.",sg:"🎵 \"An eerie silence where your voice should be\""},
+ {en:"uplifting",ru:"воодушевляющий, поднимающий настроение",ex:"It's a genuinely uplifting story.",sg:"🎵 \"Uplifting nights, you turned it all around\""},
+ {en:"haunting",ru:"неотвязный, врезающийся в память",ex:"The melody is hauntingly beautiful.",sg:"🎵 \"A haunting tune I can't shake off\""},
+ {en:"a heavy atmosphere",ru:"тяжёлая атмосфера",ex:"The room had a heavy atmosphere after the news.",sg:"🎵 \"A heavy atmosphere since you've been gone\""},
+ {en:"lighthearted",ru:"лёгкий, беззаботный",ex:"It's a lighthearted comedy, perfect for a rainy day.",sg:"🎵 \"Lighthearted love on a rainy afternoon\""}]},
+{t:"Антагонисты", s:"Обсуждаем злодеев", w:[
+ {en:"a compelling villain",ru:"убедительный злодей",ex:"He's one of the most compelling villains in cinema.",sg:"🎵 \"A compelling villain, that's what you are\""},
+ {en:"morally grey",ru:"неоднозначный, ни плохой ни хороший",ex:"The character is deliberately morally grey.",sg:"🎵 \"Morally grey, but I still fell in\""},
+ {en:"have a redeeming quality",ru:"иметь искупающее качество",ex:"Even the villain has a redeeming quality.",sg:"🎵 \"One redeeming quality kept me around\""},
+ {en:"a nemesis",ru:"заклятый враг",ex:"They've been nemeses since childhood.",sg:"🎵 \"My own nemesis, staring back at me\""},
+ {en:"root for the villain",ru:"болеть за злодея",ex:"I found myself rooting for the villain.",sg:"🎵 \"Rooting for the villain in my own story\""},
+ {en:"a mastermind",ru:"гениальный злодей-организатор",ex:"The plot was orchestrated by a criminal mastermind.",sg:"🎵 \"A mastermind of every scheme in me\""}]},
+{t:"Развязка и катарсис", s:"Как обсуждать финал истории", w:[
+ {en:"come full circle",ru:"прийти к завершению, замкнуть круг",ex:"The story comes full circle at the end.",sg:"🎵 \"We came full circle, back to the start\""},
+ {en:"a cathartic ending",ru:"катарсический, очищающий финал",ex:"It's a sad but cathartic ending.",sg:"🎵 \"A cathartic ending to a love we knew\""},
+ {en:"a satisfying resolution",ru:"удовлетворительная развязка",ex:"The finale gave a satisfying resolution.",sg:"🎵 \"A satisfying resolution, at long last\""},
+ {en:"leave a mark",ru:"оставить след",ex:"This story really left a mark on me.",sg:"🎵 \"You left a mark I still carry\""},
+ {en:"closure",ru:"ощущение завершённости",ex:"I finally got the closure I needed.",sg:"🎵 \"Just looking for closure, nothing more\""},
+ {en:"everything falls into place",ru:"всё встаёт на свои места",ex:"By the last page, everything falls into place.",sg:"🎵 \"Everything falls into place with you\""}]},
+{t:"Пересматриваем классику", s:"Возвращаемся к старым фильмам и книгам", w:[
+ {en:"age well",ru:"хорошо стареть, не терять актуальности",ex:"That movie has aged surprisingly well.",sg:"🎵 \"This love has aged so well with time\""},
+ {en:"a timeless classic",ru:"классика на все времена",ex:"It's a timeless classic everyone should read.",sg:"🎵 \"A timeless classic, that's you and me\""},
+ {en:"rewatch value",ru:"хочется пересматривать снова",ex:"This series has amazing rewatch value.",sg:"🎵 \"You've got rewatch value in every scene\""},
+ {en:"dated",ru:"устаревший",ex:"Some of the jokes feel a bit dated now.",sg:"🎵 \"Nothing about you ever feels dated\""},
+ {en:"iconic",ru:"культовый, знаковый",ex:"That scene became absolutely iconic.",sg:"🎵 \"Iconic nights we'll never quite forget\""},
+ {en:"a formative experience",ru:"опыт, повлиявший на становление",ex:"Reading that book was a formative experience.",sg:"🎵 \"A formative summer that shaped who I am\""}]},
+{t:"Сериалы и binge-культура", s:"Как обсуждать сериалы", w:[
+ {en:"binge-worthy",ru:"достойный запойного просмотра",ex:"This new show is totally binge-worthy.",sg:"🎵 \"You're binge-worthy, every single night\""},
+ {en:"filler episode",ru:"проходной эпизод",ex:"That was clearly a filler episode.",sg:"🎵 \"No filler episodes in this love story\""},
+ {en:"a season finale",ru:"финал сезона",ex:"The season finale left everyone speechless.",sg:"🎵 \"Feels like a season finale, this goodbye\""},
+ {en:"jump the shark",ru:"скатиться в абсурд (о сериале)",ex:"Fans think the show jumped the shark last season.",sg:"🎵 \"Hope this love never jumps the shark\""},
+ {en:"hooked from episode one",ru:"зацепило с первой серии",ex:"I was hooked from episode one.",sg:"🎵 \"Hooked from episode one, that's the truth\""},
+ {en:"leave us wanting more",ru:"оставить желание смотреть ещё",ex:"The finale left us wanting more.",sg:"🎵 \"You leave me wanting more, every time\""}]},
+{t:"Личностный рост", s:"Что нам дают истории", w:[
+ {en:"a turning point",ru:"переломный момент",ex:"That conversation was a turning point for me.",sg:"🎵 \"A turning point the night you called\""},
+ {en:"step out of your shell",ru:"раскрепоститься",ex:"This job helped me step out of my shell.",sg:"🎵 \"You helped me step out of my shell\""},
+ {en:"come into your own",ru:"раскрыться, найти себя",ex:"She really came into her own this year.",sg:"🎵 \"Finally coming into my own with you\""},
+ {en:"a life lesson",ru:"жизненный урок",ex:"That mistake taught me a real life lesson.",sg:"🎵 \"A life lesson wrapped in your goodbye\""},
+ {en:"self-reflection",ru:"самоанализ",ex:"The book encourages a lot of self-reflection.",sg:"🎵 \"Self-reflection in the middle of the night\""},
+ {en:"gain perspective",ru:"обрести более широкий взгляд",ex:"Travel really helped me gain perspective.",sg:"🎵 \"Trying to gain perspective on us two\""}]},
+{t:"Итоги двух месяцев", s:"Сложные разговорные связки на финиш", w:[
+ {en:"all things considered",ru:"если учесть все обстоятельства",ex:"All things considered, it went well.",sg:"🎵 \"All things considered, I'd choose you again\""},
+ {en:"needless to say",ru:"само собой разумеется",ex:"Needless to say, I was thrilled.",sg:"🎵 \"Needless to say, I never let go\""},
+ {en:"for what it's worth",ru:"как бы то ни было, для справки",ex:"For what it's worth, I think you did great.",sg:"🎵 \"For what it's worth, I still believe\""},
+ {en:"at the end of the day",ru:"в конечном счёте",ex:"At the end of the day, family matters most.",sg:"🎵 \"At the end of the day, it's you\""},
+ {en:"that being said",ru:"при этом, тем не менее",ex:"That being said, I still enjoyed it.",sg:"🎵 \"That being said, I'm still here waiting\""},
+ {en:"when all is said and done",ru:"когда всё сказано и сделано",ex:"When all is said and done, it was worth it.",sg:"🎵 \"When all is said and done, I'll stay\""}]}
+];
+
+let state = { view:'overview', day:1, card:0, mode:'study', progress:{} };
+
+async function loadProgress(){
+  try{
+    const v = localStorage.getItem('english60_progress');
+    state.progress = v ? JSON.parse(v) : {};
+  }catch(e){ state.progress = {}; }
+  renderOverview();
+}
+async function saveProgress(){
+  try{ localStorage.setItem('english60_progress', JSON.stringify(state.progress)); }catch(e){}
+}
+
+function dayDone(n){ return state.progress[n] && state.progress[n].done; }
+
+function renderOverview(){
+  const grid = document.getElementById('griddays');
+  grid.innerHTML = '';
+  DAYS.forEach((d,i)=>{
+    const n = i+1;
+    const btn = document.createElement('div');
+    btn.className = 'daybtn' + (dayDone(n) ? ' done' : '');
+    btn.innerHTML = n + '<small>день</small>';
+    btn.onclick = ()=> openDay(n);
+    grid.appendChild(btn);
+  });
+  const doneCount = Object.keys(state.progress).filter(k=>state.progress[k].done).length;
+  const wordCount = doneCount*6;
+  document.getElementById('stat-days').textContent = doneCount+'/'+DAYS.length;
+  document.getElementById('stat-words').textContent = wordCount+'/'+(DAYS.length*6);
+  document.getElementById('progress-fill').style.width = (doneCount/DAYS.length*100)+'%';
+  let streak=0;
+  for(let n=doneCount;n>=1;n--){ if(dayDone(n)) streak++; else break; }
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+function showOverview(){
+  state.view='overview';
+  document.getElementById('overview').style.display='block';
+  document.getElementById('dayview').style.display='none';
+  renderOverview();
+}
+
+function openDay(n){
+  state.view='day'; state.day=n; state.card=0; state.mode='study';
+  document.getElementById('overview').style.display='none';
+  document.getElementById('dayview').style.display='block';
+  const d = DAYS[n-1];
+  document.getElementById('dv-num').textContent='День '+n+'.';
+  document.getElementById('dv-title').textContent=d.t;
+  document.getElementById('dv-sub').textContent=d.s;
+  setMode('study');
+}
+
+function setMode(m){
+  state.mode=m;
+  document.getElementById('btn-study').classList.toggle('active', m==='study');
+  document.getElementById('btn-quiz').classList.toggle('active', m==='quiz');
+  document.getElementById('btn-practice').classList.toggle('active', m==='practice');
+  document.getElementById('study-panel').style.display = m==='study' ? 'block':'none';
+  document.getElementById('quiz-panel').style.display = m==='quiz' ? 'block':'none';
+  document.getElementById('practice-panel').style.display = m==='practice' ? 'block':'none';
+  if(m==='study'){ state.card=0; renderCard(); }
+  else if(m==='quiz'){ renderQuiz(); }
+  else { renderPractice(); }
+}
+
+function speak(text){
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+function renderPractice(){
+  const d = DAYS[state.day-1];
+  const w = d.w[Math.floor(Math.random()*d.w.length)];
+  const body = document.getElementById('practice-body');
+  const savedKey = localStorage.getItem('english60_api_key') || '';
+  body.innerHTML =
+    '<div class="practice-box">'+
+      '<div class="pr-hint">Составь своё предложение с этим словом или фразой:</div>'+
+      '<div class="pr-word">'+w.en+' <span style="font-size:13px; color:var(--text-faint); font-family:Inter;">— '+w.ru+'</span></div>'+
+      '<textarea id="pr-input" placeholder="Например: Yesterday I..."></textarea>'+
+      '<div class="navrow">'+
+        '<button onclick="renderPractice()">Другое слово</button>'+
+        '<button class="primary" id="pr-check-btn" onclick="checkPractice(&#39;'+w.en.replace(/'/g,"\\'")+'&#39;)">Проверить</button>'+
+      '</div>'+
+      '<details style="margin-top:14px;">'+
+        '<summary style="font-size:12px; color:var(--text-faint); cursor:pointer;">Настройка API-ключа Anthropic (нужен для проверки)</summary>'+
+        '<input id="pr-apikey" type="password" placeholder="sk-ant-..." value="'+savedKey.replace(/"/g,'&quot;')+'" '+
+          'style="width:100%; margin-top:8px; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card2); color:var(--text); font-family:Inter; font-size:13px;" '+
+          'onchange="localStorage.setItem(\'english60_api_key\', this.value)">'+
+        '<p style="font-size:11px; color:var(--text-faint); margin-top:6px;">Ключ хранится только у тебя в браузере (localStorage) и никуда не отправляется, кроме api.anthropic.com. Получить ключ: console.anthropic.com</p>'+
+      '</details>'+
+      '<div id="pr-result"></div>'+
+    '</div>';
+}
+
+async function checkPractice(word){
+  const input = document.getElementById('pr-input').value.trim();
+  const apiKey = document.getElementById('pr-apikey').value.trim();
+  const result = document.getElementById('pr-result');
+  if(!input){ result.innerHTML = '<div class="pr-feedback">Сначала напиши предложение 🙂</div>'; return; }
+  if(!apiKey){ result.innerHTML = '<div class="pr-feedback">Добавь свой API-ключ Anthropic в настройках выше (console.anthropic.com), иначе проверка не сработает.</div>'; return; }
+  result.innerHTML = '<div class="pr-loading">Проверяю...</div>';
+  document.getElementById('pr-check-btn').disabled = true;
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: "Ты — доброжелательный преподаватель английского для русскоязычного ученика уровня B1-B2. Ученик должен был составить предложение со словом/фразой \""+word+"\". Вот его предложение: \""+input+"\". Кратко (3-5 предложений) на русском языке: 1) скажи, использовано ли слово правильно по смыслу и грамматике, 2) если есть ошибки — мягко поправь и покажи правильный вариант, 3) если всё верно — похвали и, если уместно, предложи чуть более естественный/native вариант. Без длинных вступлений, сразу по делу."
+        }]
+      })
+    });
+    if(!response.ok){
+      const errText = await response.text();
+      result.innerHTML = '<div class="pr-feedback">Ошибка API ('+response.status+'). Проверь правильность ключа. '+errText.slice(0,150)+'</div>';
+      document.getElementById('pr-check-btn').disabled = false;
+      return;
+    }
+    const data = await response.json();
+    const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+    result.innerHTML = '<div class="pr-feedback">'+(text || 'Не удалось получить ответ, попробуй ещё раз.')+'</div>';
+  }catch(e){
+    result.innerHTML = '<div class="pr-feedback">Не получилось проверить — проблема с сетью или CORS. Попробуй ещё раз.</div>';
+  }
+  document.getElementById('pr-check-btn').disabled = false;
+}
+
+function renderCard(){
+  const d = DAYS[state.day-1];
+  const w = d.w[state.card];
+  document.getElementById('c-en').textContent = w.en;
+  document.getElementById('c-ru').textContent = w.ru;
+  document.getElementById('c-ex').textContent = w.ex;
+  document.getElementById('c-sg').textContent = w.sg || '';
+  document.getElementById('flipcard').classList.remove('flipped');
+  document.getElementById('prevbtn').disabled = state.card===0;
+  document.getElementById('nextbtn').textContent = state.card===d.w.length-1 ? 'Готово' : 'Дальше';
+  const dots = document.getElementById('dots');
+  dots.innerHTML='';
+  d.w.forEach((_,i)=>{
+    const dot=document.createElement('i');
+    if(i===state.card) dot.className='on';
+    dots.appendChild(dot);
+  });
+}
+function flipCard(){ document.getElementById('flipcard').classList.toggle('flipped'); }
+function prevCard(){ if(state.card>0){ state.card--; renderCard(); } }
+function nextCard(){
+  const d = DAYS[state.day-1];
+  if(state.card < d.w.length-1){ state.card++; renderCard(); }
+  else { setMode('quiz'); }
+}
+
+function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+
+function renderQuiz(){
+  const d = DAYS[state.day-1];
+  const order = shuffle(d.w.map((_,i)=>i));
+  let qi = 0, score = 0;
+  const body = document.getElementById('quiz-body');
+
+  function showQuestion(){
+    if(qi >= order.length){
+      const passed = score >= Math.ceil(order.length*0.6);
+      if(passed){
+        state.progress[state.day] = { done:true };
+        saveProgress();
+      }
+      body.innerHTML =
+        '<div class="qz-score"><span>Результат</span><b>'+score+'/'+order.length+'</b></div>'+
+        '<div class="navrow" style="margin-top:20px;">'+
+        '<button onclick="setMode(&#39;study&#39;)">Повторить карточки</button>'+
+        '<button class="primary" onclick="showOverview()">К дням</button>'+
+        '</div>';
+      return;
+    }
+    const w = d.w[order[qi]];
+    const others = shuffle(d.w.filter(x=>x.ru!==w.ru)).slice(0,3).map(x=>x.ru);
+    const opts = shuffle([w.ru, ...others]);
+    body.innerHTML =
+      '<p style="color:var(--text-faint); font-size:12px; margin-bottom:6px;">Вопрос '+(qi+1)+' из '+order.length+'</p>'+
+      '<h3 style="margin-bottom:18px; font-size:20px;">'+w.en+'</h3>'+
+      opts.map(o=>'<button class="qz-opt" data-ru="'+o.replace(/"/g,'&quot;')+'">'+o+'</button>').join('');
+    body.querySelectorAll('.qz-opt').forEach(btn=>{
+      btn.onclick = ()=>{
+        const chosen = btn.getAttribute('data-ru');
+        body.querySelectorAll('.qz-opt').forEach(b=>{
+          b.onclick=null;
+          if(b.getAttribute('data-ru')===w.ru) b.classList.add('correct');
+          else if(b===btn) b.classList.add('wrong');
+        });
+        if(chosen===w.ru) score++;
+        setTimeout(()=>{ qi++; showQuestion(); }, 700);
+      };
+    });
+  }
+  showQuestion();
+}
+
+loadProgress();
+</script>
+</body>
+</html>
